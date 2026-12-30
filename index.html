@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Libro de Minecraft — Feliz Cumpleaños Nicole</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --mc-font: 'Silkscreen', 'VT323', monospace;
+      --paper-main: #f4eedc;
+      --paper-shade: #e5dcc3;
+      --paper-edge: #d2c5a3;
+      --leather-dark: #4a2315;
+      --leather-mid: #6e3520;
+      --leather-light: #8d472c;
+      --stitch-red: #b8292f;
+      --mc-btn-bg: #7a7a7a;
+      --mc-btn-hover: #8f8f8f;
+      --mc-btn-light: #bcbcbc;
+      --mc-btn-dark: #3b3b3b;
+      --mc-locked-bg: #4c4c4c;
+      --mc-locked-light: #696969;
+      --mc-locked-dark: #262626;
+      --mc-gold-bg: #b8860b;
+      --mc-gold-hover: #d4a017;
+      --mc-gold-light: #ffd84d;
+      --mc-gold-dark: #6e4f00;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--mc-font);
+      background-color: #1c1b18;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Capas de efectos visuales */
+    #effects-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .pixel-heart {
+      position: fixed;
+      width: 24px;
+      height: 22px;
+      pointer-events: none;
+      z-index: 8;
+      image-rendering: pixelated;
+      animation: heartFloatUp var(--dur, 2.8s) linear forwards;
+    }
+
+    @keyframes heartFloatUp {
+      0% {
+        transform: translate(0, 0) scale(0.7);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--drift, 0px), -110vh) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .te-amo-float {
+      position: fixed;
+      font-family: var(--mc-font);
+      font-weight: 700;
+      pointer-events: none;
+      z-index: 8;
+      text-shadow: 3px 3px 0 #141414, -1px -1px 0 #141414;
+      white-space: nowrap;
+      animation: teAmoRise var(--dur, 3.2s) ease-out forwards;
+    }
+
+    @keyframes teAmoRise {
+      0% {
+        transform: translateY(15px) scale(0.85);
+        opacity: 0;
+      }
+      18% {
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-95vh) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Botones estilo Minecraft */
+    .mc-btn {
+      font-family: var(--mc-font);
+      font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--mc-btn-bg);
+      border: 4px solid #161616;
+      box-shadow:
+        inset 4px 4px 0 var(--mc-btn-light),
+        inset -4px -4px 0 var(--mc-btn-dark),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+      padding: 14px 22px;
+      cursor: pointer;
+      text-shadow: 2px 2px 0 #1f1f1f;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .mc-btn:hover:not(.locked) {
+      background-color: var(--mc-btn-hover);
+      color: #ffffa0;
+    }
+
+    .mc-btn:active:not(.locked) {
+      transform: translateY(3px);
+      box-shadow:
+        inset -3px -3px 0 var(--mc-btn-light),
+        inset 3px 3px 0 var(--mc-btn-dark),
+        0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .mc-btn.locked {
+      background-color: var(--mc-locked-bg);
+      color: #b8b8b8;
+      cursor: not-allowed;
+      box-shadow:
+        inset 4px 4px 0 var(--mc-locked-light),
+        inset -4px -4px 0 var(--mc-locked-dark),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .mc-btn.secret-gold:not(.locked) {
+      background-color: var(--mc-gold-bg);
+      color: #fffbe0;
+      box-shadow:
+        inset 4px 4px 0 var(--mc-gold-light),
+        inset -4px -4px 0 var(--mc-gold-dark),
+        0 6px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .mc-btn.secret-gold:hover:not(.locked) {
+      background-color: var(--mc-gold-hover);
+      color: #ffffff;
+    }
+
+    .mc-btn.small-back {
+      font-size: 13px;
+      padding: 10px 16px;
+      background-color: #6b4c35;
+      box-shadow:
+        inset 3px 3px 0 #9c7454,
+        inset -3px -3px 0 #3d291a,
+        0 4px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .mc-btn.small-back:hover {
+      background-color: #7d593e;
+      color: #ffffa0;
+    }
+
+    @keyframes mcShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: mcShake 0.32s ease;
+    }
+
+    /* Menú inicial de 6 botones */
+    #menu-screen {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .menu-panel {
+      width: 100%;
+      max-width: 540px;
+      background: #2b2623;
+      border: 5px solid #121212;
+      box-shadow:
+        inset 4px 4px 0 #574e48,
+        inset -4px -4px 0 #191614,
+        0 14px 32px rgba(0, 0, 0, 0.65);
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .menu-title {
+      margin: 0;
+      font-size: clamp(20px, 4vw, 28px);
+      color: #ffe270;
+      text-align: center;
+      text-shadow: 3px 3px 0 #181818;
+      letter-spacing: 1px;
+    }
+
+    .menu-subtitle {
+      margin: 0 0 4px 0;
+      font-size: 13px;
+      color: #d6cfc7;
+      text-align: center;
+      text-shadow: 2px 2px 0 #181818;
+    }
+
+    #menu-toast {
+      min-height: 22px;
+      font-size: 13px;
+      color: #ff9e9e;
+      text-align: center;
+      text-shadow: 2px 2px 0 #141414;
+    }
+
+    .menu-buttons {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .step-badge {
+      min-width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1715;
+      border: 3px solid #5c534c;
+      color: #ffd84d;
+      font-size: 14px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .step-row .mc-btn {
+      flex: 1;
+    }
+
+    /* Modal carta especial ("la mas especial") */
+    #special-letter-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .special-letter-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--paper-main);
+      color: #26221e;
+      border: 6px solid var(--leather-dark);
+      box-shadow:
+        inset 0 0 0 4px var(--paper-edge),
+        0 14px 30px rgba(0, 0, 0, 0.75);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .special-letter-heading {
+      margin: 0;
+      font-size: 20px;
+      color: #b8292f;
+      text-align: center;
+      text-shadow: 1px 1px 0 #ffffff;
+    }
+
+    .special-letter-text {
+      margin: 0;
+      font-family: var(--mc-font);
+      font-size: clamp(15px, 2.5vw, 19px);
+      line-height: 1.65;
+      color: #2b2723;
+      text-align: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Banner superior en modo fuegos artificiales ("AMOOOR") */
+    #fireworks-hud {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(25, 22, 20, 0.88);
+      border: 4px solid #121212;
+      box-shadow: inset 2px 2px 0 #5c524a, 0 6px 16px rgba(0, 0, 0, 0.6);
+      padding: 10px 14px;
+    }
+
+    /* Vista del libro clásico de Minecraft ("Felicidades") */
+    #book-view {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px 32px;
+      gap: 14px;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .mc-book-outer {
+      position: relative;
+      width: 100%;
+      max-width: 410px;
+      aspect-ratio: 3 / 4.35;
+      background: var(--leather-mid);
+      border: 4px solid #1b0d07;
+      border-radius: 6px;
+      padding: 12px 14px 12px 12px;
+      box-shadow:
+        inset 3px 3px 0 var(--leather-light),
+        inset -3px -3px 0 var(--leather-dark),
+        0 14px 28px rgba(0, 0, 0, 0.65);
+      display: flex;
+    }
+
+    .mc-book-pages-stack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--paper-main);
+      border: 3px solid #2b1810;
+      box-shadow:
+        inset -10px 0 0 var(--paper-shade),
+        inset -13px 0 0 var(--paper-edge);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 22px 18px 28px;
+    }
+
+    /* Costura roja izquierda estilo imagen 1000163464.jpg */
+    .red-stitch-spine {
+      position: absolute;
+      top: 10px;
+      left: 8px;
+      bottom: 8px;
+      width: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .stitch-loop {
+      width: 8px;
+      height: 14px;
+      border: 3px solid var(--stitch-red);
+      border-right: none;
+      border-radius: 4px 0 0 4px;
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .stitch-knot {
+      width: 10px;
+      height: 18px;
+      background: var(--stitch-red);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 55%, 70% 100%, 30% 100%, 0% 55%);
+    }
+
+    /* Esquina inferior derecha doblada */
+    .page-curl {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, transparent 48%, #cbbd99 50%, #dfd3b5 52%, #b9aa84 100%);
+      border-top: 2px solid #9e8f6b;
+      border-left: 2px solid #9e8f6b;
+      pointer-events: none;
+    }
+
+    .page-header-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-bottom: 14px;
+      min-height: 28px;
+    }
+
+    .page-counter {
+      font-family: var(--mc-font);
+      font-size: clamp(16px, 3.6vw, 22px);
+      color: #24211e;
+      letter-spacing: 0.5px;
+    }
+
+    .page-content {
+      flex: 1;
+      font-family: var(--mc-font);
+      font-size: clamp(15px, 3.3vw, 20px);
+      line-height: 1.42;
+      word-break: break-word;
+      overflow-y: auto;
+      padding-right: 6px;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .page-content.page-anim {
+      opacity: 0.25;
+      transform: translateX(8px);
+    }
+
+    .page-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .page-content::-webkit-scrollbar-thumb {
+      background: #b9aa84;
+    }
+
+    /* Flechas pixeladas dentro de la página */
+    .book-nav-arrows {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-right: 26px;
+      min-height: 40px;
+    }
+
+    .pixel-arrow-btn {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .pixel-arrow-btn:hover:not(:disabled) {
+      transform: scale(1.1);
+      filter: brightness(1.08);
+    }
+
+    .pixel-arrow-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .book-controls-external {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 420px;
+    }
+
+    .page-dot-btn {
+      font-family: var(--mc-font);
+      font-size: 13px;
+      width: 34px;
+      height: 34px;
+      background: #4e4a46;
+      color: #ffffff;
+      border: 3px solid #161616;
+      box-shadow: inset 2px 2px 0 #7a746e, inset -2px -2px 0 #262422;
+      cursor: pointer;
+    }
+
+    .page-dot-btn.active {
+      background: #c99718;
+      color: #fffbe0;
+      box-shadow: inset 2px 2px 0 #ffe07d, inset -2px -2px 0 #6e4f00;
+    }
+
+    /* Vista del botón secreto: Calendario del 26 de mayo al 30 de diciembre */
+    #secret-calendar-view {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 22px 14px 42px;
+      gap: 16px;
+    }
+
+    .calendar-mc-board {
+      width: 100%;
+      max-width: 760px;
+      background: #332c27;
+      border: 5px solid #121212;
+      box-shadow:
+        inset 4px 4px 0 #63574e,
+        inset -4px -4px 0 #1b1715,
+        0 14px 30px rgba(0, 0, 0, 0.7);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .calendar-main-title {
+      margin: 0;
+      font-size: clamp(18px, 3.4vw, 25px);
+      color: #ffe270;
+      text-align: center;
+      text-shadow: 3px 3px 0 #151515;
+    }
+
+    .days-counter-banner {
+      width: 100%;
+      background: var(--paper-main);
+      color: #231f1c;
+      border: 4px solid var(--leather-dark);
+      box-shadow: inset 0 0 0 3px var(--paper-edge);
+      padding: 14px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .days-counter-number {
+      font-size: clamp(22px, 4.5vw, 32px);
+      color: #b8292f;
+      text-shadow: 1px 1px 0 #ffffff;
+    }
+
+    .days-counter-sub {
+      font-size: clamp(12px, 2.2vw, 15px);
+      color: #3d3630;
+    }
+
+    .months-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+    }
+
+    .mc-month-card {
+      background: #241f1c;
+      border: 3px solid #111111;
+      box-shadow: inset 2px 2px 0 #473e38;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mc-month-title {
+      font-size: 14px;
+      color: #ffd84d;
+      text-align: center;
+      text-shadow: 2px 2px 0 #111;
+      border-bottom: 2px solid #473e38;
+      padding-bottom: 5px;
+    }
+
+    .mc-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+      font-size: 10px;
+      color: #b5aba2;
+    }
+
+    .mc-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .mc-day-empty {
+      height: 26px;
+    }
+
+    .mc-day-cell {
+      position: relative;
+      height: 26px;
+      background: var(--paper-main);
+      color: #26221e;
+      border: 2px solid #5c4636;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Día tachado en diagonal estilo píxel/marcador */
+    .mc-day-cell.crossed::before {
+      content: "";
+      position: absolute;
+      width: 145%;
+      height: 3px;
+      background: #c92a2a;
+      transform: rotate(-36deg);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .mc-day-cell.crossed::after {
+      content: "";
+      position: absolute;
+      width: 145%;
+      height: 2px;
+      background: rgba(184, 41, 47, 0.55);
+      transform: rotate(36deg);
+    }
+
+    .mc-day-cell.highlight-start,
+    .mc-day-cell.highlight-end {
+      background: #ffe082;
+      border-color: #b8292f;
+      font-weight: 700;
+    }
+
+    .future-years-message {
+      margin: 4px 0 0 0;
+      font-size: clamp(16px, 3vw, 22px);
+      color: #8ce99a;
+      text-align: center;
+      text-shadow: 3px 3px 0 #141414;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="effects-layer"></div>
+  <canvas id="fireworks-canvas" class="hidden"></canvas>
+
+  <!-- HUD superior cuando están activos los fuegos artificiales -->
+  <div id="fireworks-hud" class="hidden">
+    <button id="back-from-fireworks-btn" class="mc-btn small-back" type="button">← Volver al Menú</button>
+    <span style="font-size: 13px; color: #ffe270;">🎆 ¡FUEGOS ARTIFICIALES!</span>
+  </div>
+
+  <!-- Menú principal con los 6 botones en orden -->
+  <section id="menu-screen">
+    <div class="menu-panel">
+      <h1 class="menu-title">SORPRESAS PARA NICOLE</h1>
+      <p class="menu-subtitle">Abre cada botón en orden del 1 al 6</p>
+      <div id="menu-toast"></div>
+
+      <div class="menu-buttons">
+        <div class="step-row">
+          <span class="step-badge">1</span>
+          <button id="btn-1" class="mc-btn" type="button">❤️</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-badge">2</span>
+          <button id="btn-2" class="mc-btn locked" type="button">🔒 Te amo</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-badge">3</span>
+          <button id="btn-3" class="mc-btn locked" type="button">🔒 la mas especial</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-badge">4</span>
+          <button id="btn-4" class="mc-btn locked" type="button">🔒 AMOOOR</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-badge">5</span>
+          <button id="btn-5" class="mc-btn locked" type="button">🔒 Felicidades</button>
+        </div>
+
+        <div class="step-row">
+          <span class="step-badge">6</span>
+          <button id="btn-6" class="mc-btn secret-gold locked" type="button">🔒 Botón Secreto</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal de la carta especial (Botón 3) -->
+  <div id="special-letter-modal" class="hidden">
+    <div class="special-letter-card">
+      <h2 class="special-letter-heading">💌 LA MÁS ESPECIAL</h2>
+      <p class="special-letter-text">
+        Nicole te amo eres lo mas especial que me paso este año mi amor, gracias por estar en mi vida quiero mas momentos bonitos junto a ti
+      </p>
+      <div class="modal-actions">
+        <button id="close-special-letter-btn" class="mc-btn small-back" type="button">← Volver al Menú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista del libro clásico de Minecraft (Botón 5: Felicidades) -->
+  <section id="book-view" class="hidden">
+    <div class="top-bar">
+      <button id="back-from-book-btn" class="mc-btn small-back" type="button">← Volver al Menú</button>
+    </div>
+
+    <div class="mc-book-outer">
+      <div class="mc-book-pages-stack">
+        <div class="red-stitch-spine" aria-hidden="true">
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-loop"></span>
+          <span class="stitch-knot"></span>
+        </div>
+
+        <div class="page-header-row">
+          <div id="page-counter" class="page-counter">Page 1 of 5</div>
+        </div>
+
+        <div id="page-content" class="page-content"></div>
+
+        <div class="book-nav-arrows">
+          <button id="prev-page-arrow" class="pixel-arrow-btn" type="button" title="Página anterior" aria-label="Página anterior">
+            <svg width="38" height="26" viewBox="0 0 19 13" shape-rendering="crispEdges">
+              <path fill="#b8afa0" d="M7 1h4v1h2v1h2v2h1v4h-1v2h-6v-2h4V5H9v2H7V5H5V3h2V1z"/>
+              <path fill="#756c5e" d="M6 2h1v1H5v2h2v2h2V5h2v4H7v2h6V9h2V5h-2V3h-2V2H7V1h1v1H6z"/>
+            </svg>
+          </button>
+
+          <button id="next-page-arrow" class="pixel-arrow-btn" type="button" title="Página siguiente" aria-label="Página siguiente">
+            <svg width="38" height="26" viewBox="0 0 19 13" shape-rendering="crispEdges">
+              <path fill="#e38b73" d="M8 1h4v2h2v2h-2v2h-2V5H6v4h4v2H4V9H3V5h1V3h2V1h2z"/>
+              <path fill="#9e523e" d="M12 2h2v1h2v2h1v4h-1v2h-6v-1h5V9h1V5h-1V3h-2V2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="page-curl" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="book-controls-external" id="page-dots"></div>
+  </section>
+
+  <!-- Vista del botón secreto: Calendario tachado del 26 de mayo al 30 de diciembre -->
+  <section id="secret-calendar-view" class="hidden">
+    <div class="top-bar" style="max-width: 760px;">
+      <button id="back-from-secret-btn" class="mc-btn small-back" type="button">← Volver al Menú</button>
+    </div>
+
+    <div class="calendar-mc-board">
+      <h2 class="calendar-main-title">📅 NUESTRO CALENDARIO (26 MAYO — 30 DICIEMBRE)</h2>
+
+      <div class="days-counter-banner">
+        <div id="days-elapsed-count" class="days-counter-number">0 DÍAS HAN PASADO</div>
+        <div class="days-counter-sub">Contando desde el 26 de mayo hasta el 30 de diciembre (todos los días tachados)</div>
+      </div>
+
+      <div id="months-grid" class="months-grid"></div>
+
+      <p class="future-years-message">y aun faltan muchos años juntos</p>
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Estado de desbloqueo secuencial (1 -> 2 -> 3 -> 4 -> 5 -> 6)
+      let highestUnlocked = 1;
+
+      const buttonConfigs = [
+        { id: 'btn-1', step: 1, label: '❤️' },
+        { id: 'btn-2', step: 2, label: 'Te amo' },
+        { id: 'btn-3', step: 3, label: 'la mas especial' },
+        { id: 'btn-4', step: 4, label: 'AMOOOR' },
+        { id: 'btn-5', step: 5, label: 'Felicidades' },
+        { id: 'btn-6', step: 6, label: 'Botón Secreto' }
+      ];
+
+      const menuScreen = document.getElementById('menu-screen');
+      const menuToast = document.getElementById('menu-toast');
+      const specialLetterModal = document.getElementById('special-letter-modal');
+      const fireworksCanvas = document.getElementById('fireworks-canvas');
+      const fireworksHud = document.getElementById('fireworks-hud');
+      const bookView = document.getElementById('book-view');
+      const secretCalendarView = document.getElementById('secret-calendar-view');
+      const effectsLayer = document.getElementById('effects-layer');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        menuToast.textContent = msg;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          menuToast.textContent = '';
+        }, 2400);
+      }
+
+      function refreshButtonStates() {
+        buttonConfigs.forEach((cfg) => {
+          const el = document.getElementById(cfg.id);
+          if (!el) return;
+          if (cfg.step <= highestUnlocked) {
+            el.classList.remove('locked');
+            el.textContent = cfg.label;
+          } else {
+            el.classList.add('locked');
+            el.textContent = `🔒 ${cfg.label}`;
+          }
+        });
+      }
+
+      function unlockNextStep(completedStep) {
+        if (completedStep >= highestUnlocked && completedStep < 6) {
+          highestUnlocked = completedStep + 1;
+          refreshButtonStates();
+        }
+      }
+
+      function showOnlyScreen(screenName) {
+        stopFireworksShow();
+        menuScreen.classList.add('hidden');
+        specialLetterModal.classList.add('hidden');
+        bookView.classList.add('hidden');
+        secretCalendarView.classList.add('hidden');
+        fireworksHud.classList.add('hidden');
+        fireworksCanvas.classList.add('hidden');
+
+        if (screenName === 'menu') {
+          menuScreen.classList.remove('hidden');
+        } else if (screenName === 'special-letter') {
+          menuScreen.classList.remove('hidden');
+          specialLetterModal.classList.remove('hidden');
+        } else if (screenName === 'fireworks') {
+          fireworksCanvas.classList.remove('hidden');
+          fireworksHud.classList.remove('hidden');
+          startFireworksShow();
+        } else if (screenName === 'book') {
+          bookView.classList.remove('hidden');
+          renderBookPage(currentPage);
+        } else if (screenName === 'secret-calendar') {
+          renderCalendarView();
+          secretCalendarView.classList.remove('hidden');
+        }
+      }
+
+      // 1. Corazones estilo Minecraft
+      function spawnMinecraftHearts() {
+        const colors = ['#ff2e4c', '#e01e37', '#ff6b8b', '#ff4d6d', '#c9184a'];
+        const count = 28;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const heart = document.createElement('div');
+            heart.className = 'pixel-heart';
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const leftPct = Math.random() * 94 + 2;
+            const dur = (2.2 + Math.random() * 1.6).toFixed(2) + 's';
+            const drift = ((Math.random() - 0.5) * 120).toFixed(0) + 'px';
+
+            heart.style.left = `${leftPct}vw`;
+            heart.style.bottom = '-28px';
+            heart.style.setProperty('--dur', dur);
+            heart.style.setProperty('--drift', drift);
+
+            // Corazón pixelado 12x11 en SVG con píxeles nítidos
+            heart.innerHTML = `
+              <svg viewBox="0 0 12 11" width="100%" height="100%" shape-rendering="crispEdges">
+                <rect x="1" y="1" width="3" height="2" fill="${color}"/>
+                <rect x="8" y="1" width="3" height="2" fill="${color}"/>
+                <rect x="0" y="2" width="12" height="3" fill="${color}"/>
+                <rect x="1" y="5" width="10" height="2" fill="${color}"/>
+                <rect x="2" y="7" width="8" height="1" fill="${color}"/>
+                <rect x="3" y="8" width="6" height="1" fill="${color}"/>
+                <rect x="4" y="9" width="4" height="1" fill="${color}"/>
+                <rect x="5" y="10" width="2" height="1" fill="${color}"/>
+                <rect x="2" y="2" width="2" height="2" fill="#ffccd5"/>
+              </svg>
+            `;
+
+            effectsLayer.appendChild(heart);
+            setTimeout(() => heart.remove(), 4200);
+          }, i * 55);
+        }
+      }
+
+      // 2. Muchos "Te amo" estilo letra pixelada
+      function spawnTeAmoWave() {
+        const palette = ['#ff6b9d', '#ffd43b', '#74c0fc', '#69db7c', '#da77f2', '#ffa94d'];
+        const total = 24;
+        for (let i = 0; i < total; i++) {
+          setTimeout(() => {
+            const tag = document.createElement('div');
+            tag.className = 'te-amo-float';
+            tag.textContent = 'Te amo';
+            tag.style.color = palette[i % palette.length];
+            tag.style.fontSize = `${16 + Math.floor(Math.random() * 14)}px`;
+            tag.style.left = `${4 + Math.random() * 82}vw`;
+            tag.style.bottom = '-24px';
+            tag.style.setProperty('--dur', `${2.6 + Math.random() * 1.4}s`);
+            effectsLayer.appendChild(tag);
+            setTimeout(() => tag.remove(), 4200);
+          }, i * 75);
+        }
+      }
+
+      // 4. Fuegos artificiales tipo Minecraft + explosiones centrales "Te amo" y luego "feliz cumpleaños"
+      let fwAnimId = null;
+      let fwIntervalId = null;
+      let fwSequenceTimers = [];
+
+      function startFireworksShow() {
+        stopFireworksShow();
+        const ctx = fireworksCanvas.getContext('2d');
+        const resize = () => {
+          fireworksCanvas.width = window.innerWidth;
+          fireworksCanvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize);
+        fireworksCanvas._resizeHandler = resize;
+
+        const particles = [];
+        const fireworksColors = ['#ff3b30', '#ffcc00', '#34c759', '#00c7be', '#af52de', '#ff9500', '#ff6482'];
+
+        function createBurst(cx, cy, colorCount = 34) {
+          for (let i = 0; i < colorCount; i++) {
+            const angle = (Math.PI * 2 * i) / colorCount + (Math.random() - 0.5) * 0.25;
+            const speed = 2 + Math.random() * 5.2;
+            const size = 5 + Math.floor(Math.random() * 5);
+            particles.push({
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size,
+              color: fireworksColors[Math.floor(Math.random() * fireworksColors.length)],
+              alpha: 1,
+              gravity: 0.08
+            });
+          }
+        }
+
+        function createConfetti(amount = 24) {
+          for (let i = 0; i < amount; i++) {
+            particles.push({
+              x: Math.random() * fireworksCanvas.width,
+              y: -12,
+              vx: (Math.random() - 0.5) * 2.5,
+              vy: 2 + Math.random() * 3.5,
+              size: 7 + Math.floor(Math.random() * 5),
+              color: fireworksColors[Math.floor(Math.random() * fireworksColors.length)],
+              alpha: 1,
+              gravity: 0.02
+            });
+          }
+        }
+
+        const textBursts = [];
+        function triggerCenterTextBurst(text, mainColor) {
+          const cx = fireworksCanvas.width / 2;
+          const cy = fireworksCanvas.height / 2;
+          createBurst(cx, cy, 48);
+          textBursts.push({
+            text,
+            color: mainColor,
+            x: cx,
+            y: cy,
+            scale: 0.35,
+            alpha: 1,
+            age: 0
+          });
+        }
+
+        // Secuencia central: primero "Te amo" y después "feliz cumpleaños"
+        function runCenterSequence() {
+          triggerCenterTextBurst('Te amo', '#ff6b9d');
+          const t1 = setTimeout(() => {
+            triggerCenterTextBurst('feliz cumpleaños', '#ffd84d');
+          }, 1900);
+          const t2 = setTimeout(() => {
+            runCenterSequence();
+          }, 4200);
+          fwSequenceTimers.push(t1, t2);
+        }
+
+        createConfetti(35);
+        createBurst(fireworksCanvas.width * 0.25, fireworksCanvas.height * 0.3, 30);
+        createBurst(fireworksCanvas.width * 0.75, fireworksCanvas.height * 0.3, 30);
+        runCenterSequence();
+
+        fwIntervalId = setInterval(() => {
+          createConfetti(14);
+          createBurst(
+            fireworksCanvas.width * (0.15 + Math.random() * 0.7),
+            fireworksCanvas.height * (0.18 + Math.random() * 0.45),
+            28
+          );
+        }, 750);
+
+        function loop() {
+          ctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.gravity;
+            p.alpha -= 0.015;
+
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            ctx.restore();
+          }
+
+          for (let i = textBursts.length - 1; i >= 0; i--) {
+            const tb = textBursts[i];
+            tb.age += 1;
+            tb.scale = Math.min(1, tb.scale + 0.06);
+            if (tb.age > 65) {
+              tb.alpha -= 0.04;
+            }
+            if (tb.alpha <= 0) {
+              textBursts.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, tb.alpha);
+            const fontSize = Math.max(22, Math.min(46, Math.floor(fireworksCanvas.width * 0.055)));
+            ctx.font = `bold ${Math.round(fontSize * tb.scale)}px Silkscreen, monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#121212';
+            ctx.fillText(tb.text, tb.x + 4, tb.y + 4);
+            ctx.fillStyle = tb.color;
+            ctx.fillText(tb.text, tb.x, tb.y);
+            ctx.restore();
+          }
+
+          fwAnimId = requestAnimationFrame(loop);
+        }
+
+        loop();
+      }
+
+      function stopFireworksShow() {
+        if (fwAnimId) {
+          cancelAnimationFrame(fwAnimId);
+          fwAnimId = null;
+        }
+        if (fwIntervalId) {
+          clearInterval(fwIntervalId);
+          fwIntervalId = null;
+        }
+        fwSequenceTimers.forEach((id) => clearTimeout(id));
+        fwSequenceTimers = [];
+        if (fireworksCanvas._resizeHandler) {
+          window.removeEventListener('resize', fireworksCanvas._resizeHandler);
+          fireworksCanvas._resizeHandler = null;
+        }
+        const ctx = fireworksCanvas.getContext('2d');
+        ctx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+      }
+
+      // 5. Libro clásico de Minecraft con las 5 páginas originales
+      const bookPages = [
+        `<span style="color:#5c7cfa;">Nicole Feliz Cumpleaños</span> <span style="color:#ff6b6b;">Te amo y espero y tengas un muy feliz cumpleaños, hoy cumpliste 16 años, jeje cada vez mas cerca de casarnos, Nicole</span> <span style="color:#495057;">cuidate mucho eres una persona muy importante en mi vida,</span> <span style="color:#ff6b6b;">te extraño mucho amor</span> <span style="color:#495057;">eres todo lo que un dia anhele tener</span>`,
+        `<span style="color:#495057;">Eres la razon por la que</span> <span style="color:#ff6b6b;">adoro no faltar a clases, te covertiste en una pieza fundamental de mis dias, Gracias</span> <span style="color:#5c7cfa;">Nicole</span> <span style="color:#495057;">por aparecer en mi vida, me cambiaste en muchos aspectos de mi persona,</span> <span style="color:#ff6b6b;">eres una mujer grandiosa que de verdad admiro,</span> <span style="color:#495057;">agradezco que Dios haya cruzado nuestros</span>`,
+        `<span style="color:#495057;">Caminos, no puedo esperar a poder compartir nuestros cumpleaños juntos, quiero pasar el resto de mi vida contigo, quiero crecer, aprender, sufrir, ganar, batallar, disfrutar y envejecer contigo porque estoy decidido a darlo todo por que esta relacion</span>`,
+        `<span style="color:#495057;">Que tenemos funcione, estoy dispuesto a dar todo por hacerte feliz,</span> <span style="color:#5c7cfa;">Nicole</span> <span style="color:#ff6b6b;">Te amo</span> <span style="color:#495057;">Fuiste y Eres lo mejor que me paso este año, Enserio gracias por llegar a mi vida siempre seras lo mejor de todos mis años.</span>`,
+        `<span style="color:#495057;">Por ahora solo me queda desearte un muy muyy muuy feliz cumpleaños amor, pasatela increible,</span> <span style="color:#ff6b6b;">Te amo Nicole</span> <span style="color:#495057;">y siempre lo hare. Que sigas cumpliendo muchos muchoos mas añitos.</span> <span style="color:#5c7cfa;">Celina Nicole Villalobos</span> <span style="color:#495057;">TE A M O.</span>`
+      ];
+
+      let currentPage = 0;
+      const pageCounterEl = document.getElementById('page-counter');
+      const pageContentEl = document.getElementById('page-content');
+      const prevArrowBtn = document.getElementById('prev-page-arrow');
+      const nextArrowBtn = document.getElementById('next-page-arrow');
+      const pageDotsContainer = document.getElementById('page-dots');
+
+      function buildPageDots() {
+        pageDotsContainer.innerHTML = '';
+        for (let i = 0; i < bookPages.length; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'page-dot-btn';
+          btn.textContent = String(i + 1);
+          btn.addEventListener('click', () => goToPage(i));
+          pageDotsContainer.appendChild(btn);
+        }
+      }
+
+      function renderBookPage(index) {
+        pageCounterEl.textContent = `Page ${index + 1} of ${bookPages.length}`;
+        pageContentEl.innerHTML = bookPages[index];
+        prevArrowBtn.disabled = index === 0;
+        nextArrowBtn.disabled = index === bookPages.length - 1;
+
+        const dots = pageDotsContainer.querySelectorAll('.page-dot-btn');
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === index);
+        });
+      }
+
+      function goToPage(index) {
+        if (index < 0 || index >= bookPages.length) return;
+        currentPage = index;
+        pageContentEl.classList.add('page-anim');
+        setTimeout(() => {
+          renderBookPage(currentPage);
+          pageContentEl.classList.remove('page-anim');
+        }, 120);
+      }
+
+      buildPageDots();
+      renderBookPage(0);
+
+      prevArrowBtn.addEventListener('click', () => goToPage(currentPage - 1));
+      nextArrowBtn.addEventListener('click', () => goToPage(currentPage + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if (bookView.classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') goToPage(currentPage - 1);
+        if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+      });
+
+      // 6. Calendario del 26 de mayo al 30 de diciembre con todos los días tachados
+      function renderCalendarView() {
+        const startDate = new Date(2026, 4, 26); // 26 de mayo
+        const endDate = new Date(2026, 11, 30); // 30 de diciembre
+        const msPerDay = 1000 * 60 * 60 * 24;
+        const daysElapsed = Math.round((endDate - startDate) / msPerDay) + 1; // 219 días inclusivos del 26 de mayo al 30 de diciembre
+
+        document.getElementById('days-elapsed-count').textContent =
+          `${daysElapsed} DÍAS HAN PASADO (26 MAYO — 30 DICIEMBRE)`;
+
+        const monthsGrid = document.getElementById('months-grid');
+        monthsGrid.innerHTML = '';
+
+        const monthNames = [
+          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        const weekLabels = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+        for (let m = 4; m <= 11; m++) {
+          const card = document.createElement('div');
+          card.className = 'mc-month-card';
+
+          const title = document.createElement('div');
+          title.className = 'mc-month-title';
+          title.textContent = monthNames[m];
+          card.appendChild(title);
+
+          const wkRow = document.createElement('div');
+          wkRow.className = 'mc-weekdays';
+          weekLabels.forEach((w) => {
+            const span = document.createElement('span');
+            span.textContent = w;
+            wkRow.appendChild(span);
+          });
+          card.appendChild(wkRow);
+
+          const daysBox = document.createElement('div');
+          daysBox.className = 'mc-days-grid';
+
+          const firstDay = new Date(2026, m, 1);
+          const jsDay = firstDay.getDay(); // 0=Dom ... 6=Sab
+          const mondayOffset = jsDay === 0 ? 6 : jsDay - 1;
+          const totalDaysInMonth = new Date(2026, m + 1, 0).getDate();
+
+          for (let e = 0; e < mondayOffset; e++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'mc-day-empty';
+            daysBox.appendChild(emptyCell);
+          }
+
+          for (let d = 1; d <= totalDaysInMonth; d++) {
+            const current = new Date(2026, m, d);
+            const cell = document.createElement('div');
+            cell.className = 'mc-day-cell';
+            cell.textContent = String(d);
+
+            if (current >= startDate && current <= endDate) {
+              cell.classList.add('crossed');
+              if (m === 4 && d === 26) cell.classList.add('highlight-start');
+              if (m === 11 && d === 30) cell.classList.add('highlight-end');
+            } else {
+              cell.style.opacity = '0.35';
+            }
+
+            daysBox.appendChild(cell);
+          }
+
+          card.appendChild(daysBox);
+          monthsGrid.appendChild(card);
+        }
+      }
+
+      // Eventos de los 6 botones del menú
+      buttonConfigs.forEach((cfg) => {
+        const btn = document.getElementById(cfg.id);
+        btn.addEventListener('click', () => {
+          if (cfg.step > highestUnlocked) {
+            btn.classList.remove('shake');
+            void btn.offsetWidth;
+            btn.classList.add('shake');
+            showToast(`🔒 Primero desbloquea el botón #${highestUnlocked}`);
+            return;
+          }
+
+          if (cfg.step === 1) {
+            spawnMinecraftHearts();
+            unlockNextStep(1);
+            showToast('❤️ ¡Botón 2 ("Te amo") desbloqueado!');
+          } else if (cfg.step === 2) {
+            spawnTeAmoWave();
+            unlockNextStep(2);
+            showToast('✨ ¡Botón 3 ("la mas especial") desbloqueado!');
+          } else if (cfg.step === 3) {
+            unlockNextStep(3);
+            showOnlyScreen('special-letter');
+          } else if (cfg.step === 4) {
+            unlockNextStep(4);
+            showOnlyScreen('fireworks');
+          } else if (cfg.step === 5) {
+            unlockNextStep(5);
+            currentPage = 0;
+            showOnlyScreen('book');
+          } else if (cfg.step === 6) {
+            showOnlyScreen('secret-calendar');
+          }
+        });
+      });
+
+      // Botones para regresar al menú desde cualquier pantalla
+      document.getElementById('close-special-letter-btn').addEventListener('click', () => {
+        showOnlyScreen('menu');
+        showToast('🎉 ¡Botón 4 ("AMOOOR") desbloqueado!');
+      });
+
+      document.getElementById('back-from-fireworks-btn').addEventListener('click', () => {
+        showOnlyScreen('menu');
+        showToast('🎉 ¡Botón 5 ("Felicidades") desbloqueado!');
+      });
+
+      document.getElementById('back-from-book-btn').addEventListener('click', () => {
+        showOnlyScreen('menu');
+        showToast('🎁 ¡Botón 6 Secreto desbloqueado!');
+      });
+
+      document.getElementById('back-from-secret-btn').addEventListener('click', () => {
+        showOnlyScreen('menu');
+      });
+
+      refreshButtonStates();
+    });
+  </script>
+</body>
+</html>
